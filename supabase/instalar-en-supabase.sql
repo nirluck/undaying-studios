@@ -724,13 +724,13 @@ insert into bloques (id, espacio_id, horas, etiqueta, frase, destacado, orden) v
 insert into precios_bloque (bloque_id, modalidad_id, precio) values
 ('estudio-3h', 'estudio-ing', 2700), ('estudio-6h', 'estudio-ing', 4500), ('estudio-9h', 'estudio-ing', 5500),
 ('estudio-3h', 'estudio-dry', 2100), ('estudio-6h', 'estudio-dry', 3500), ('estudio-9h', 'estudio-dry', 4300),
-('foro-3h', 'foro-renta', 2400), ('foro-6h', 'foro-renta', 3600), ('foro-12h', 'foro-renta', 6200);
+('foro-3h', 'foro-renta', 2000), ('foro-6h', 'foro-renta', 3000), ('foro-12h', 'foro-renta', 5200);
 
 -- ---------- Extras ----------
 insert into extras (id, espacio_id, nombre, descripcion, precio, anticipacion_dias, bloqueo_antes_dias, bloqueo_despues_dias, bloques, opciones, una_vez_por_racha, tarea, orden) values
 ('foro-color', 'foro', 'Cambio de color del ciclorama',
   'Pintamos el ciclorama del color de tu producción. Solo en la jornada de 12 horas; se confirma con al menos 72 horas de anticipación y el foro se aparta los 2 días anteriores para pintar y secar.',
-  5800, 3, 2, 0, '{foro-12h}',
+  4800, 3, 2, 0, '{foro-12h}',
   '[{"id": "verde", "nombre": "Verde croma", "muestra": "#2fd14a"}, {"id": "azul", "nombre": "Azul croma", "muestra": "#1f4fe0"}, {"id": "otro", "nombre": "Otro color", "muestra": null, "pide_texto": true, "ayuda": "Escribe el color: nombre, HEX o Pantone"}]',
   true, 'programar_pintura', 1),
 ('estudio-video', 'estudio', 'Equipo de video para podcast',

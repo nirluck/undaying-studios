@@ -46,7 +46,7 @@ export async function urlCalendarioPersona(ctx: Ctx, correo: string) {
 export async function feedPersona(ctx: Ctx, correo: string, k: string | null): Promise<Response> {
   const c = correo.trim().toLowerCase();
   if (!c || !k || k !== (await clave(ctx, c))) return new Response('No autorizado', { status: 401 });
-  const { sesiones, trabajos } = await agendaDe(ctx.sql, c, 60);
+  const { sesiones, trabajos } = await agendaDe(ctx.sql, c, 60, ctx.ahora());
   const ev: EventoIcs[] = [
     ...sesiones.map((s: Fila) => ({
       uid: `sesion-${s.id}`, inicio: new Date(s.inicio), fin: new Date(s.fin),
@@ -70,8 +70,8 @@ export async function feedPersona(ctx: Ctx, correo: string, k: string | null): P
 // ---------- Agenda de una persona ----------
 
 /** Sesiones (como ingeniero, productor o músico) y piezas de postproducción asignadas. */
-export async function agendaDe(sql: Sql, correo: string, diasAtras = 7) {
-  const desde = new Date(Date.now() - diasAtras * 86400000);
+export async function agendaDe(sql: Sql, correo: string, diasAtras = 7, ahora = new Date()) {
+  const desde = new Date(ahora.getTime() - diasAtras * 86400000);
   const [sesiones, trabajos] = await Promise.all([
     sql`
       select s.id, s.inicio, s.fin, s.notas, s.ingeniero_asignado, s.ingeniero_correo, e.nombre_corto as espacio, b.horas,

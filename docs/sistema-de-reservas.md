@@ -759,7 +759,7 @@ cambia desde el panel, sin tocar código.
 | Hora extra | $500 por hora en las tres modalidades, por indicación del estudio (la guía del cliente decía $900 con ingeniero y $700 Dry Hire; por confirmar). Solo la agrega el equipo, en el momento; no se vende en línea por adelantado (es más barata que la hora de cualquier bloque) | Precios y catálogo → Modalidades |
 | Horario del estudio | Lunes a domingo, de 10:00 a 22:00 (supuesto inicial) | Horarios |
 | Horario del foro | De 8:00 a 20:00, como el manual técnico. Con 9:00 a 18:00 el bloque de 12 horas no cabría | Horarios |
-| Cambio de color | $5,800, solo en 12 horas, se confirma con 72 horas de anticipación (términos del foro) y aparta los 2 días anteriores para pintar y secar. Opciones verde, azul u otro color | Precios y catálogo → Extras |
+| Cambio de color | $4,800, solo en 12 horas, se confirma con 72 horas de anticipación (términos del foro) y aparta los 2 días anteriores para pintar y secar. Opciones verde, azul u otro color | Precios y catálogo → Extras |
 | Equipo de video para podcast | Se cotiza: si el cliente lo marca, el pedido se vuelve solicitud | Precios y catálogo → Extras |
 | Entrega de postproducción | Mezcla 7 días hábiles, máster 3, edición 5, afinación 5, desde que llega el material. Revisiones: 2 en mezcla y máster (como dice la página), 0 en ediciones. Las revisiones extra se cotizan y se cobran como cargo | Precios y catálogo → Servicios |
 | Músico de sesión | Hasta 6 por sesión; se pide el instrumento de cada uno al reservar | Precios y catálogo → Servicios |

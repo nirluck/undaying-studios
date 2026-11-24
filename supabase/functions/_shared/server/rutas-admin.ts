@@ -254,7 +254,7 @@ export function rutasAdmin(r: Enrutador) {
     };
   }));
   // Mi agenda: lo que tiene asignado quien entra (ingenieros, productores, postproducción)
-  r.get('/admin/mio', cualquiera(async ({ ctx }, u) => agendaDe(ctx.sql, u.correo)));
+  r.get('/admin/mio', cualquiera(async ({ ctx }, u) => agendaDe(ctx.sql, u.correo, 7, ctx.ahora())));
   r.post('/admin/mio/trabajos/:id', cualquiera(async ({ ctx, params, cuerpo }, u) => {
     const [t] = await ctx.sql`select encargado_correo from trabajos where id = ${params.id}`;
     if (!t || (t.encargadoCorreo !== u.correo && u.rol === 'ingeniero')) throw falla(403, 'SIN_PERMISO', 'Esta pieza no está asignada a ti.');

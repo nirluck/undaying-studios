@@ -47,11 +47,11 @@ export const LINKS = {
 /* ---------- Tarifas (MXN) · las tres tarjetas de la página actual ---------- */
 export const PRICING = {
   blocks: [
-    { id: '3h', hours: 3, price: 2400 },
-    { id: '6h', hours: 6, price: 3600, save: 25 },
-    // La casilla "Personalizar color de ciclorama" suma $5,800 y cambia al
+    { id: '3h', hours: 3, price: 2000 },
+    { id: '6h', hours: 6, price: 3000, save: 25 },
+    // La casilla "Personalizar color de ciclorama" suma $4,800 y cambia al
     // calendario de 12 horas con cambio de color.
-    { id: '12h', hours: 12, price: 6200, save: 35, color: { id: '12h-color', extra: 5800 } },
+    { id: '12h', hours: 12, price: 5200, save: 35, color: { id: '12h-color', extra: 4800 } },
   ],
 };
 
@@ -79,7 +79,7 @@ export const FAQS = [
   },
   {
     q: '¿Puedo cambiar el color del ciclorama?',
-    a: 'Sí. En la renta de 12 horas puedes personalizar el color del ciclorama por $5,800 MXN adicionales. Marca la casilla en la tarjeta de 12 horas antes de seleccionar; el cambio se confirma con al menos 72 horas de anticipación.',
+    a: 'Sí. En la renta de 12 horas puedes personalizar el color del ciclorama por $4,800 MXN adicionales. Marca la casilla en la tarjeta de 12 horas antes de seleccionar; el cambio se confirma con al menos 72 horas de anticipación.',
   },
   {
     q: '¿Puedo cancelar o cambiar la fecha de mi reservación?',

@@ -256,8 +256,8 @@ node tools/sync-clips.mjs PL8bIl-NaTJFi3g4-jjmeeWq3_YIqViB25 foro/src/clips.json
 - Home: fondo con video o con foto. La prueba con fotos se ve en
   `/?fondo=foto1` (foro opción 1) y `/?fondo=foto2` (foro opción 2).
 - Portada de "Oveja Negra": dice "Gael Morantes"; el sitio dice "Gael Morante".
-- Calendarios de Prospex del foro: actualizar a $2,400 / $3,600 / $6,200 y
-  color $5,800, o el cobro no coincidirá con la página.
+- Calendarios de Prospex del foro (solo si siguen activos): deben cobrar $2,000 / $3,000 / $5,200 y
+  color $4,800, o el cobro no coincidirá con la página.
 - Sistema de reservas: el cambio de color del foro se pide con 7 días de
   anticipación; los términos nuevos del foro dicen 72 horas.
 - Servicios legales (10 productos de la hoja del cliente): falta decidir si
