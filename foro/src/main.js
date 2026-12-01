@@ -282,7 +282,7 @@ $('#gallery').addEventListener('click', (e) => {
   const el = $('#clips');
   const list = CLIPS.items.slice(0, YOUTUBE.max);
   el.innerHTML = list.map((c, i) => `
-    <button class="fclip" type="button" data-clip="${i}" aria-label="Ver ${esc(c.title)}">
+    <button class="fclip" type="button" data-clip="${i}">
       <span class="fclip__media">
         <img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360" />
         <span class="fclip__play" aria-hidden="true">${playIco}</span>
@@ -314,7 +314,7 @@ $('#gallery').addEventListener('click', (e) => {
         <span class="frev__avatar" aria-hidden="true">${esc(t.name.trim()[0])}</span>
         <b>${esc(t.name)}</b>${g}
       </header>
-      <p class="frev__stars" aria-label="5 estrellas">★★★★★</p>
+      <p class="frev__stars" role="img" aria-label="5 estrellas">★★★★★</p>
       <p class="frev__text">${esc(t.text)}</p>
       <button class="frev__more" type="button">Leer más</button>
     </article>`).join('');

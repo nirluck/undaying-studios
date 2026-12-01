@@ -21,7 +21,7 @@ const schema = () => [
     description: 'Estudio de grabación en Naucalpan, a 30 minutos del centro de la CDMX. Live Room de 34 m², bloques con ingeniero incluido o Dry Hire, y mezcla y máster con equipo analógico boutique en el Estudio B.',
     url: URL_ESTUDIO,
     image: `${SITE}/estudio/og-estudio.jpg`,
-    logo: `${SITE}/estudio/brand/monograma-blanco.svg`,
+    logo: `${SITE}/icon-512.png`,
     telephone: phone(LINKS.whatsappNumber),
     email: LINKS.email,
     address: ADDRESS,
@@ -30,7 +30,7 @@ const schema = () => [
     currenciesAccepted: 'MXN',
     aggregateRating: { '@type': 'AggregateRating', ratingValue: REVIEWS.score, reviewCount: REVIEWS.count, bestRating: '5' },
     sameAs: Object.values(LINKS.social),
-    parentOrganization: { '@type': 'Organization', name: 'Undying Studios', url: `${SITE}/` },
+    parentOrganization: { '@id': `${SITE}/#organizacion` },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Tarifas del estudio',

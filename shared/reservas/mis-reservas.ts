@@ -12,6 +12,17 @@ import { montarCalendario } from './calendario.ts';
 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
 
 const app = document.getElementById('app')!;
+// Cada vista reemplaza todo el contenido. Si con eso el foco se pierde (queda
+// en el <body>), pasa al título de la vista nueva: el lector de pantalla la
+// anuncia y el teclado sigue desde ahí. Sustituye al aria-live de <main>, que
+// leía la página completa con cada cambio.
+new MutationObserver(() => {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const h1 = app.querySelector<HTMLElement>('h1');
+  if (!h1) return;
+  h1.tabIndex = -1;
+  h1.focus({ preventScroll: true });
+}).observe(app, { childList: true });
 const q = new URLSearchParams(location.search);
 const t = q.get('t') ?? '';
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

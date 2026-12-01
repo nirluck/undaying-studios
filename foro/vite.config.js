@@ -30,7 +30,8 @@ const schema = () => [
     currenciesAccepted: 'MXN',
     aggregateRating: { '@type': 'AggregateRating', ratingValue: REVIEWS.score, reviewCount: REVIEWS.count, bestRating: '5' },
     sameAs: Object.values(LINKS.social),
-    parentOrganization: { '@type': 'Organization', name: 'Undying Studios', url: `${SITE}/` },
+    logo: `${SITE}/icon-512.png`,
+    parentOrganization: { '@id': `${SITE}/#organizacion` },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Tarifas del foro',
