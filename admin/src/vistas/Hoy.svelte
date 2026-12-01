@@ -74,7 +74,7 @@
           <div class="lista">
             {#each r.trabajos as t}
               <div class="fila entre"><span><a href={'#/pedidos/' + t.pedidoId}>{t.producto}{t.titulo ? ` · ${t.titulo}` : ''}</a> <span class="mute">{t.nombre} · {t.encargado ?? 'sin encargado'}</span></span>
-                <span class:err={t.fechaEntrega < r.hoy}>{fechaSola(t.fechaEntrega + 'T12:00:00')} · {ESTADO_TRABAJO[t.estado]}</span></div>
+                <span class:err={String(t.fechaEntrega).slice(0, 10) < r.hoy}>{fechaSola(String(t.fechaEntrega).slice(0, 10) + 'T12:00:00')} · {ESTADO_TRABAJO[t.estado]}</span></div>
             {/each}
           </div>
         </section>
