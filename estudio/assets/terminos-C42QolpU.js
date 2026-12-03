@@ -1,0 +1,1 @@
+import"./base-C5iKom79.js";/* empty css              */document.querySelectorAll(`[data-year]`).forEach(e=>e.textContent=new Date().getFullYear());
