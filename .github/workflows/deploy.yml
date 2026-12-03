@@ -1,22 +1,28 @@
-# Publica el sitio en Hostinger por FTP.
+# Compila el sitio y lo guarda en la rama `sitio-publicado`.
 #
-# Se ejecuta a mano desde GitHub → Actions → "Publicar en Hostinger" → Run
-# workflow. Así nada se publica por accidente mientras el WordPress sigue
-# en línea. Cuando el sitio nuevo ya esté arriba, se puede activar el
-# despliegue automático en cada push quitando el comentario de `push`.
+# Hostinger (hPanel → Avanzado → GIT) está conectado a esa rama y la copia a
+# public_html en cada cambio. Así `main` guarda el código y `sitio-publicado`
+# solo el sitio listo (lo que antes iba en el zip de dist/).
 #
-# Secretos del repositorio (Settings → Secrets and variables → Actions):
-#   FTP_SERVER    servidor FTP de hPanel (ej. ftp.undyingstudios.mx)
-#   FTP_USERNAME  usuario FTP
-#   FTP_PASSWORD  contraseña FTP
-# Variable opcional:
-#   FTP_DIR       carpeta del sitio en el servidor (por defecto public_html/)
-name: Publicar en Hostinger
+# Corre solo en cada push a `main`, a mano desde GitHub → Actions → "Publicar
+# sitio" → Run workflow, o con el botón "Publicar sitio" del panel (que llama
+# a este archivo por su nombre, deploy.yml).
+#
+# Variables del repositorio (Settings → Secrets and variables → Actions →
+# Variables). Son públicas: terminan dentro del sitio compilado.
+#   RESERVAS_API       https://<proyecto>.supabase.co/functions/v1/api
+#   SUPABASE_URL       https://<proyecto>.supabase.co
+#   SUPABASE_ANON_KEY  llave pública (anon / publishable) de Supabase
+# Sin ellas la compilación se detiene: un sitio sin reservas no se publica.
+name: Publicar sitio
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-  # push:
-  #   branches: [main]
+
+permissions:
+  contents: write
 
 concurrency:
   group: deploy
@@ -33,13 +39,21 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Revisar variables
+        env:
+          RESERVAS_API: ${{ vars.RESERVAS_API }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          for v in RESERVAS_API SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Falta la variable del repositorio $v"; exit 1; fi
+          done
+
       # --ignore-scripts: ffmpeg y Playwright solo se usan en local y no
       # hace falta descargarlos para compilar.
       - name: Instalar dependencias
         run: npm ci --ignore-scripts
 
-      # Reserva en línea: si las variables del repositorio están vacías, el
-      # sitio sigue con WhatsApp y Prospex (Settings → Variables → Actions).
       - name: Compilar
         run: npm run build
         env:
@@ -47,15 +61,28 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
 
-      - name: Subir dist/ por FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./dist/
-          server-dir: ${{ vars.FTP_DIR || 'public_html/' }}
-          # Solo sube lo que cambió desde la última publicación. Nunca borra
-          # archivos del servidor que no estén en dist/.
-          dangerous-clean-slate: false
+      # La página de prueba del cotizador no se publica: con llaves reales
+      # de Stripe cobraría de verdad y su flujo ya está en la landing.
+      - name: Quitar páginas que no se publican
+        run: rm -rf dist/estudio/prueba-reserva
+
+      # Un commit nuevo encima del anterior (sin reescribir la historia), para
+      # que Hostinger pueda bajar los cambios con un pull normal. Si nada
+      # cambió, no se publica nada.
+      - name: Guardar en la rama sitio-publicado
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin sitio-publicado > /dev/null; then
+            git fetch --depth 1 origin sitio-publicado:sitio-publicado
+            git worktree add publicado sitio-publicado
+          else
+            git worktree add --orphan -b sitio-publicado publicado
+          fi
+          rsync -a --delete --exclude .git dist/ publicado/
+          cd publicado
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios en el sitio."; exit 0; fi
+          git commit -q -m "Sitio compilado desde ${GITHUB_SHA::7}"
+          git push origin sitio-publicado
