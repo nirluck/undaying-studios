@@ -411,7 +411,7 @@ export const PRICING = {
   podcast: {
     name: 'Podcast y locución',
     desc: 'Hasta 4 micrófonos, equipo de video e iluminación opcional, archivos el mismo día.',
-    whatsapp: 'Hola, quiero cotizar una sesión de podcast o locución en Undying Studios.\n\n1. Nombre del proyecto:\n2. Número de personas o micrófonos:\n3. ¿Necesitas equipo de video e iluminación? (sí / no)\n4. Fecha estimada:',
+    whatsapp: 'Hola, quiero cotizar una sesión de podcast o locución en Undying Studios.\n\n1. Nombre del proyecto:\n\n2. Número de personas o micrófonos:\n\n3. ¿Necesito equipo de video e iluminación? (sí o no):\n\n4. Fecha estimada:',
   },
   // Postproducción: se cotiza por pieza, con o sin horas de estudio.
   products: [

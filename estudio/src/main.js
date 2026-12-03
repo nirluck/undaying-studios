@@ -63,14 +63,20 @@ const waUrl = (text = '') => `https://wa.me/${LINKS.whatsappNumber}${text ? '?te
 const waHello = waUrl('Hola, quiero información del estudio de grabación.');
 ['waFloat', 'drawerWa', 'scoutWa', 'faqWa', 'waLink'].forEach((id) => ($('#' + id).href = waHello));
 $('#gearWa').href = waUrl('Hola, quiero saber si tienen este equipo para mi sesión: ');
+// Cada pregunta deja una línea en blanco abajo para que el cliente conteste ahí.
 $('#customWa').href = waUrl([
-  '¡Hola! Quiero armar una cotización a la medida de mi proyecto en Undying Studios.',
+  '¡Hola! Quiero cotizar un proyecto a la medida en Undying Studios.',
   '',
-  '1. Nombre o nombre de mi proyecto / marca:',
-  '2. Servicio(s) que necesito: composición / scoring original, producción musical / arreglos, locución comercial / voz en off, doblaje / postproducción de audio, grabación / mezcla / máster de álbum o EP, otro:',
-  '3. Detalles del proyecto: número de canciones, spots o piezas; duración aproximada de cada pieza; para locución o doblaje, ¿se entrega guion final o se requiere redacción o adaptación?',
-  '4. Uso y difusión (solo locución, comercial o jingles): medios, tiempo de uso y territorio:',
+  '1. Mi nombre y el del proyecto o marca:',
+  '',
+  '2. Servicio que necesito (composición o scoring original, producción musical o arreglos, locución comercial o voz en off, doblaje o postproducción de audio, grabación, mezcla o máster de álbum o EP, u otro):',
+  '',
+  '3. Detalles: cuántas canciones, spots o piezas y cuánto dura cada una. Si es locución o doblaje, ¿ya tienen guion final o hay que redactarlo o adaptarlo?',
+  '',
+  '4. Solo locución, comerciales o jingles: dónde se va a usar, por cuánto tiempo y en qué territorio:',
+  '',
   '5. Enlace a maqueta, demo, guion o referencia:',
+  '',
   '6. Fecha estimada de entrega o lanzamiento:',
 ].join('\n'));
 $('#waLink').textContent = LINKS.whatsappDisplay;
@@ -624,7 +630,7 @@ function abrirPaquete(id) {
   const p = PRICING.presets.find((x) => x.id === id);
   if (!reservas) {
     if (id === 'dry') scrollTo('#tarifas');
-    else if (p) window.open(waUrl(`Hola, quiero cotizar: ${p.name}. ${p.desc}`), '_blank', 'noopener');
+    else if (p) window.open(waUrl(`Hola, quiero cotizar el paquete "${p.name}".`), '_blank', 'noopener');
     return;
   }
   if (id === 'dry') { reservas.abrir({ bloqueId: 'estudio-6h', modalidadId: 'estudio-dry', etapa: 'estudio' }); return; }

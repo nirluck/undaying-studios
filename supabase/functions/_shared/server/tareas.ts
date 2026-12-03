@@ -56,7 +56,8 @@ export async function ejecutarTareas(ctx: Ctx) {
       if (i.trabajos.some((t) => t.estado === 'esperando_material')) lista.push('Todavía no recibimos el material de tu postproducción.');
       const ok = await avisar(ctx, 'recordatorio_sesion', {
         para: i.cliente.correo, pedidoId: i.pedido.id, clave: `rec:${h}:${s.id}:${new Date(s.inicio).toISOString()}`,
-        vars: { ...varsPedido(i, enlace), fecha: ses.texto, cuando: cuandoTexto(hoy, ses.fecha) },
+        // Tolerancia para desalojar según los términos de cada espacio (estudio 15 min, foro 30 min)
+        vars: { ...varsPedido(i, enlace), fecha: ses.texto, cuando: cuandoTexto(hoy, ses.fecha), tolerancia: i.espacio.id === 'foro' ? '30 minutos' : '15 minutos' },
         bloques: {
           datos: [['Cuándo', ses.texto], ['Dónde', negocio.direccion], ['Pedido', i.pedido.numero]],
           lista: lista.length ? { titulo: 'Antes de llegar', elementos: lista } : undefined,

@@ -184,7 +184,7 @@ test('postproducción: entrega, revisión y aprobación', async () => {
   const sinUrl = await api('POST', `/admin/trabajos/${t.id}`, { estado: 'entregado' }, ADMIN);
   assert.equal(sinUrl.datos.codigo, 'FALTA_ENTREGA');
   assert.equal((await api('POST', `/admin/trabajos/${t.id}`, { estado: 'entregado', entregaUrl: 'https://drive.google.com/entrega' }, ADMIN)).estado, 200);
-  assert.ok(bandeja().some((a) => a.includes('está listo')));
+  assert.ok(bandeja().some((a) => a.includes('está lista')));
   const rev = await api('POST', '/cliente/trabajo', { t: tokenAna, trabajo: t.id, accion: 'revision', notas: 'Más voz en el coro' });
   assert.equal(rev.datos.trabajos[0].estado, 'en_revision');
   assert.equal(rev.datos.trabajos[0].revisionesUsadas, 1);
