@@ -1,6 +1,6 @@
 <script lang="ts">
   import { get, post, put } from '../lib/api';
-  import { intentar, sesion } from '../lib/util.svelte';
+  import { intentar, sesion, ESPACIO } from '../lib/util.svelte';
 
   let a = $state<any>(null);
   let equipo = $state('');
@@ -60,7 +60,7 @@
       <h2>Calendarios para el equipo</h2>
       <p class="mute">Para ver todas las reservas en Google Calendar: copia el enlace y en Google Calendar ve a Otros calendarios → + → Desde URL. Se actualiza solo, aunque Google tarda unas horas en reflejar los cambios. Para tener una reserva al instante, usa el botón "Agregar a Google Calendar" del correo de esa reserva. No compartas estos enlaces fuera del equipo.</p>
       {#each sesion.feeds as f}
-        <div class="fila"><b style="min-width:80px">{f.espacio}</b><input readonly value={f.url} style="flex:1" /><button class="btn chico" onclick={() => copiar(f.url)}>Copiar</button></div>
+        <div class="fila"><b style="min-width:90px">{ESPACIO[f.espacio] ?? f.espacio}</b><input readonly value={f.url} style="flex:1" /><button class="btn chico" onclick={() => copiar(f.url)}>Copiar</button></div>
       {/each}
     </section>
     <section class="card pila">

@@ -2,7 +2,7 @@
   // Lo que tiene asignado quien entra: sesiones (como ingeniero, productor o
   // músico) y piezas de postproducción. Es la vista principal del rol Ingeniero.
   import { get, post } from '../lib/api';
-  import { ESTADO_TRABAJO, fechaSola, hora, intentar, puede, sesion, TZ } from '../lib/util.svelte';
+  import { ESPACIO, ESTADO_TRABAJO, fechaSola, hora, intentar, puede, sesion, TZ } from '../lib/util.svelte';
   import { irA } from '../lib/irA';
   // El rol Ingeniero no entra a la ficha del pedido ni al tablero: todo lo tiene aquí
   const navega = $derived(puede('operacion', 'postproduccion'));
@@ -101,12 +101,21 @@
     <div>
       <section class="card pila">
         <h2>Mi calendario</h2>
-        <p class="mute">Para tener tus sesiones y entregas en Google Calendar: copia el enlace y en Google Calendar ve a Otros calendarios → + → Desde URL. Se actualiza solo (Google tarda unas horas en reflejar cambios). Es personal: no lo compartas.</p>
+        <p class="mute">Solo lo que tienes asignado: tus sesiones y tus entregas. Para tenerlo en Google Calendar: copia el enlace y en Google Calendar ve a Otros calendarios → + → Desde URL. Se actualiza solo (Google tarda unas horas en reflejar cambios). Es personal: no lo compartas.</p>
         {#if sesion.miCalendario}
           <input readonly value={sesion.miCalendario} />
           <button class="btn chico" onclick={() => copiar(sesion.miCalendario)}>Copiar enlace</button>
         {/if}
       </section>
+      {#if sesion.feeds.length}
+        <section class="card pila">
+          <h2>Calendario general</h2>
+          <p class="mute">Todo lo agendado en cada espacio, sin importar a quién esté asignado: reservas, visitas, bloqueos y pintura del ciclorama. Se agrega igual en Google Calendar (Otros calendarios → + → Desde URL), uno por espacio.</p>
+          {#each sesion.feeds as f}
+            <div class="fila"><b style="min-width:90px">{ESPACIO[f.espacio] ?? f.espacio}</b><input readonly value={f.url} style="flex:1;min-width:0" /><button class="btn chico" onclick={() => copiar(f.url)}>Copiar</button></div>
+          {/each}
+        </section>
+      {/if}
     </div>
   </div>
 {/if}

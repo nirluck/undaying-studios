@@ -78,7 +78,7 @@ export async function actualizarTrabajo(ctx: Ctx, trabajoId: string, d: Fila, us
     titulo = ${d.titulo !== undefined ? (d.titulo || null) : t.titulo},
     material_url = ${d.materialUrl !== undefined ? (d.materialUrl || null) : t.materialUrl},
     entrega_url = ${entregaUrl},
-    fecha_entrega = ${d.fechaEntrega !== undefined ? (d.fechaEntrega || null) : t.fechaEntrega},
+    fecha_entrega = ${d.fechaEntrega !== undefined ? (d.fechaEntrega || null) : ctx.sql`fecha_entrega`},
     notas = ${d.notas !== undefined ? (d.notas || null) : t.notas},
     entregado_en = ${estado === 'entregado' && t.estado !== 'entregado' ? ahora : t.entregadoEn},
     aprobado_en = ${estado === 'aprobado' && t.estado !== 'aprobado' ? ahora : t.aprobadoEn},

@@ -422,7 +422,7 @@ test('rol ingeniero: asignación con aviso, Mi agenda, permisos y calendario per
   assert.deepEqual(trabajos.map((t) => t.productoId), ['mezcla', 'musico-linea']);
   const lista = await api('GET', '/admin/trabajos', undefined, ADMIN);
   assert.equal(lista.datos.find((t: { id: string }) => t.id === trabajos[0].id).proyecto, 'EP Luna');
-  assert.equal((await api('POST', `/admin/trabajos/${trabajos[0].id}`, { encargado: 'tono@undying.test' }, ADMIN)).estado, 200);
+  assert.equal((await api('POST', `/admin/trabajos/${trabajos[0].id}`, { encargado: 'tono@undying.test', fechaEntrega: '2026-11-24' }, ADMIN)).estado, 200);
   assert.ok(bandeja().some((a) => a.startsWith('Te asignaron mezcla')));
 
   // Lo que ve el ingeniero
@@ -442,6 +442,7 @@ test('rol ingeniero: asignación con aviso, Mi agenda, permisos y calendario per
   const cal = await api('GET', ruta);
   assert.equal(cal.estado, 200);
   assert.match(cal.datos, /UID:sesion-/);
+  assert.match(cal.datos, /UID:entrega-[\s\S]*DTSTART:20261124T160000Z/); // entrega a las 10:00 de la CDMX
   assert.equal((await api('GET', ruta.replace(/k=\w+/, 'k=otra'))).estado, 401);
 });
 

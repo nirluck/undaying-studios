@@ -14,6 +14,9 @@ type Fila = Record<string, any>;
 
 const TZ = 'America/Mexico_City';
 
+/** Fecha de una columna date como 'AAAA-MM-DD' (la base la entrega como Date). */
+const dia = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
+
 /**
  * Usuario del panel que corresponde a lo que se escribió en "Ingeniero" o
  * "Encargado": por correo o por nombre. Si no es usuario (alguien externo),
@@ -56,7 +59,7 @@ export async function feedPersona(ctx: Ctx, correo: string, k: string | null): P
       url: urlPanelPedido(ctx, s.pedidoId),
     })),
     ...trabajos.filter((t: Fila) => t.fechaEntrega).map((t: Fila) => {
-      const inicio = utcDesdeLocal(String(t.fechaEntrega).slice(0, 10), 10 * 60, TZ);
+      const inicio = utcDesdeLocal(dia(t.fechaEntrega), 10 * 60, TZ);
       return {
         uid: `entrega-${t.id}`, inicio, fin: new Date(inicio.getTime() + 3600000),
         titulo: `Entrega · ${t.producto} · ${t.titulo ?? 'pieza ' + t.unidad} · ${t.numero}`,
@@ -147,7 +150,7 @@ export async function avisarTrabajoAsignado(ctx: Ctx, trabajoId: string, persona
     from trabajos t join pedidos p on p.id = t.pedido_id join clientes c on c.id = p.cliente_id left join productos pr on pr.id = t.producto_id
     where t.id = ${trabajoId}`;
   if (!t) return;
-  const entrega = t.fechaEntrega ? fechaLarga(String(t.fechaEntrega).slice(0, 10)) : 'por definir';
+  const entrega = t.fechaEntrega ? fechaLarga(dia(t.fechaEntrega)) : 'por definir';
   await avisar(ctx, 'trabajo_asignado', {
     para: persona.correo, pedidoId: t.pedidoId,
     vars: { persona: primer(persona.nombre), servicio: String(t.producto ?? '').toLowerCase(), titulo: t.titulo ?? `pieza ${t.unidad}`, nombre: t.cliente, numero: t.numero, entrega },
