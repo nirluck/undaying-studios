@@ -444,3 +444,64 @@ test('rol ingeniero: asignación con aviso, Mi agenda, permisos y calendario per
   assert.match(cal.datos, /UID:sesion-/);
   assert.equal((await api('GET', ruta.replace(/k=\w+/, 'k=otra'))).estado, 401);
 });
+
+test('recordatorio del día anterior al ingeniero y al encargado de la entrega', async () => {
+  const antes = reloj;
+  try {
+    reloj = new Date(local('2026-11-10', 12));
+    assert.equal((await api('PUT', '/admin/usuarios', { correo: 'tono@undying.test', nombre: 'Toño Rivera', rol: 'ingeniero' }, ADMIN)).estado, 200);
+    const carrito = { espacioId: 'estudio', sesiones: [{ bloqueId: 'estudio-3h', modalidadId: 'estudio-ing', inicio: local('2026-11-20', 10) }], productos: [{ id: 'mezcla', cantidad: 1 }] };
+    const r = await api('POST', '/pedidos', { carrito, cliente: cliente('manana@correo.com'), consentimiento });
+    assert.equal(r.estado, 200, JSON.stringify(r.datos));
+    await pagarConTarjeta(r.datos.pedido);
+    const [s] = await e.ctx.sql`select id from sesiones where pedido_id = ${r.datos.pedido}`;
+    const [t] = await e.ctx.sql`select id from trabajos where pedido_id = ${r.datos.pedido}`;
+    assert.equal((await api('POST', `/admin/pedidos/${r.datos.pedido}/sesion`, { sesion: s.id, ingenieroAsignado: 'tono@undying.test' }, ADMIN)).estado, 200);
+    assert.equal((await api('POST', `/admin/trabajos/${t.id}`, { encargado: 'Toño Rivera', estado: 'en_proceso', fechaEntrega: '2026-11-20' }, ADMIN)).estado, 200);
+
+    reloj = new Date(local('2026-11-19', 20.5)); // la víspera, después de la hora del resumen
+    const tarea = () => manejar(new Request('http://api.test/api/tareas', { method: 'POST', headers: { 'x-tareas-secreto': 'secreto-local' } }), e.ctx).then((x) => x.json());
+    const a = await tarea();
+    assert.equal(a.recordatorios_equipo, 1, JSON.stringify(a));
+    const aviso = e.correo.bandeja.find((m) => m.para.includes('tono@undying.test') && m.asunto.startsWith('Mañana: sesión de'))!;
+    assert.ok(aviso, 'recordatorio al ingeniero');
+    assert.equal(aviso.adjuntos?.[0].tipo, 'text/calendar');
+    assert.ok(e.correo.bandeja.some((m) => m.para.includes('tono@undying.test') && m.asunto.startsWith('Entrega mañana: mezcla multitrack')));
+    const b = await tarea();
+    assert.equal(b.recordatorios_equipo, 0);
+  } finally {
+    reloj = antes;
+  }
+});
+
+test('postproducción: archivar, restaurar y eliminar piezas terminadas', async () => {
+  const carrito = { espacioId: 'estudio', sesiones: [], productos: [{ id: 'master', cantidad: 2 }] };
+  const r = await api('POST', '/pedidos', { carrito, cliente: cliente('archivo@correo.com'), consentimiento });
+  assert.equal(r.estado, 200, JSON.stringify(r.datos));
+  await pagarConTarjeta(r.datos.pedido);
+  const [a, b] = await e.ctx.sql`select id from trabajos where pedido_id = ${r.datos.pedido} order by unidad`;
+  // Solo se archiva lo aprobado o cancelado
+  assert.equal((await api('POST', `/admin/trabajos/${a.id}/archivar`, {}, ADMIN)).estado, 409);
+  await api('POST', `/admin/trabajos/${a.id}`, { estado: 'entregado', entregaUrl: 'https://drive.test/master' }, ADMIN);
+  await api('POST', `/admin/trabajos/${a.id}`, { estado: 'aprobado' }, ADMIN);
+  // Sin archivar no se puede eliminar
+  assert.equal((await api('DELETE', `/admin/trabajos/${a.id}`, undefined, ADMIN)).estado, 409);
+  assert.equal((await api('POST', `/admin/trabajos/${a.id}/archivar`, {}, ADMIN)).estado, 200);
+  const tablero = await api('GET', '/admin/trabajos', undefined, ADMIN);
+  assert.ok(!tablero.datos.some((t: { id: string }) => t.id === a.id));
+  assert.ok(tablero.datos.some((t: { id: string }) => t.id === b.id));
+  const arch = await api('GET', '/admin/trabajos?archivados=1', undefined, ADMIN);
+  assert.ok(arch.datos.some((t: { id: string }) => t.id === a.id));
+  // El cliente la sigue viendo mientras no se elimine
+  const v = await api('GET', `/pedidos/${r.datos.pedido}?t=${r.datos.token}`);
+  assert.equal(v.datos.trabajos.length, 2);
+  // Restaurar y volver a archivar; eliminar solo administradores
+  assert.equal((await api('POST', `/admin/trabajos/${a.id}/archivar`, { archivar: false }, ADMIN)).estado, 200);
+  assert.ok((await api('GET', '/admin/trabajos', undefined, ADMIN)).datos.some((t: { id: string }) => t.id === a.id));
+  await api('POST', `/admin/trabajos/${a.id}/archivar`, {}, ADMIN);
+  await api('PUT', '/admin/usuarios', { correo: 'ope@undying.test', nombre: 'Ope', rol: 'operacion' }, ADMIN);
+  assert.equal((await api('DELETE', `/admin/trabajos/${a.id}`, undefined, 'dev:ope@undying.test')).estado, 403);
+  assert.equal((await api('DELETE', `/admin/trabajos/${a.id}`, undefined, ADMIN)).estado, 200);
+  const [quedan] = await e.ctx.sql`select count(*)::int as n from trabajos where pedido_id = ${r.datos.pedido}`;
+  assert.equal(quedan.n, 1);
+});

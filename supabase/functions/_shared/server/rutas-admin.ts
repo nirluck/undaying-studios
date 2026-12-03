@@ -446,12 +446,40 @@ export function rutasAdmin(r: Enrutador) {
   }));
 
   // Postproducción
-  r.get('/admin/trabajos', todos(async ({ ctx, q }) => ctx.sql`
-    select t.*, pr.nombre as producto, p.numero, p.estado as pedido_estado, p.datos->>'proyecto' as proyecto, c.nombre, c.correo
-    from trabajos t join pedidos p on p.id = t.pedido_id join clientes c on c.id = p.cliente_id left join productos pr on pr.id = t.producto_id
-    where p.estado in ('pagado', 'completado') and (${q('estado')}::text is null or t.estado = ${q('estado')})
-      and (t.estado not in ('aprobado', 'cancelado') or t.actualizado > now() - interval '30 days')
-    order by t.fecha_entrega nulls last, t.creado`));
+  // Tablero de postproducción. ?archivados=1 trae los archivados: los que se
+  // archivaron a mano y los aprobados o cancelados hace más de 30 días.
+  r.get('/admin/trabajos', todos(async ({ ctx, q }) => {
+    const archivados = q('archivados') === '1';
+    const limite = new Date(ctx.ahora().getTime() - 30 * 86400000);
+    return ctx.sql`
+      select t.*, pr.nombre as producto, p.numero, p.estado as pedido_estado, p.datos->>'proyecto' as proyecto, c.nombre, c.correo
+      from trabajos t join pedidos p on p.id = t.pedido_id join clientes c on c.id = p.cliente_id left join productos pr on pr.id = t.producto_id
+      where p.estado in ('pagado', 'completado') and (${q('estado')}::text is null or t.estado = ${q('estado')})
+        and ${archivados} = (t.archivado_en is not null or (t.estado in ('aprobado', 'cancelado') and t.actualizado < ${limite}))
+      order by t.creado desc`;
+  }));
+  // Archivar o restaurar una pieza terminada (aprobada) o cancelada
+  r.post('/admin/trabajos/:id/archivar', todos(async ({ ctx, params, cuerpo }, u) => {
+    const b = await cuerpo();
+    const [t] = await ctx.sql`select estado, pedido_id from trabajos where id = ${params.id}`;
+    if (!t) throw noEncontrado('Pieza');
+    const archivar = b.archivar !== false;
+    if (archivar && !['aprobado', 'cancelado'].includes(t.estado)) throw falla(409, 'NO_TERMINADA', 'Solo se archivan piezas aprobadas o canceladas.');
+    await ctx.sql`update trabajos set archivado_en = ${archivar ? ctx.ahora() : null}, actualizado = ${archivar ? ctx.sql`actualizado` : ctx.ahora()} where id = ${params.id}`;
+    await bitacora(ctx.sql, u.correo, archivar ? 'archivar' : 'restaurar', 'pedido', t.pedidoId, { trabajoId: params.id });
+    return { ok: true };
+  }));
+  // Eliminar para siempre (solo administradores y solo piezas archivadas).
+  // El pedido y sus pagos no se tocan; el cliente deja de ver esa pieza en Mis reservas.
+  r.delete('/admin/trabajos/:id', admin(async ({ ctx, params }, u) => {
+    const [t] = await ctx.sql`select estado, archivado_en, actualizado, pedido_id, titulo from trabajos where id = ${params.id}`;
+    if (!t) throw noEncontrado('Pieza');
+    const archivada = t.archivadoEn || (['aprobado', 'cancelado'].includes(t.estado) && new Date(t.actualizado) < new Date(ctx.ahora().getTime() - 30 * 86400000));
+    if (!archivada) throw falla(409, 'NO_ARCHIVADA', 'Archiva la pieza antes de eliminarla.');
+    await ctx.sql`delete from trabajos where id = ${params.id}`;
+    await bitacora(ctx.sql, u.correo, 'eliminar', 'pedido', t.pedidoId, { trabajoId: params.id, titulo: t.titulo, estado: t.estado });
+    return { ok: true };
+  }));
   r.post('/admin/trabajos/:id', todos(async ({ ctx, params, cuerpo }, u) => { await actualizarTrabajo(ctx, params.id, await cuerpo(), u.correo); return { ok: true }; }));
 
   // Solicitudes y cotizaciones

@@ -635,6 +635,21 @@ on conflict (id) do nothing;
 
 
 -- ---------------------------------------------------------------------
+-- 20261203000001_trabajos_archivados.sql
+-- ---------------------------------------------------------------------
+-- =====================================================================
+-- Postproducción: archivar piezas terminadas o canceladas
+--
+-- Una pieza archivada sale del tablero y pasa a "Archivados", desde donde
+-- se puede restaurar o eliminar. Las piezas aprobadas o canceladas hace más
+-- de 30 días cuentan como archivadas aunque nadie lo haya hecho a mano.
+-- Archivar no cambia lo que ve el cliente en Mis reservas.
+-- =====================================================================
+
+alter table trabajos add column if not exists archivado_en timestamptz;
+
+
+-- ---------------------------------------------------------------------
 -- seed.sql (catálogo inicial)
 -- ---------------------------------------------------------------------
 set search_path = public, extensions;
@@ -786,7 +801,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261006000001', 'reservas'),
   ('20261006000002', 'tareas_programadas'),
   ('20261030000001', 'ingenieros'),
-  ('20261031000001', 'servicios_legales')
+  ('20261031000001', 'servicios_legales'),
+  ('20261203000001', 'trabajos_archivados')
 on conflict (version) do nothing;
 
 -- Listo. Revisa en Table Editor que existan las tablas espacios, bloques,

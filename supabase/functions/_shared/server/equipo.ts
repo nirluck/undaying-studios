@@ -87,7 +87,7 @@ export async function agendaDe(sql: Sql, correo: string, diasAtras = 7, ahora = 
     sql`
       select t.*, pr.nombre as producto, p.numero, p.datos->>'proyecto' as proyecto, c.nombre, c.correo
       from trabajos t join pedidos p on p.id = t.pedido_id join clientes c on c.id = p.cliente_id left join productos pr on pr.id = t.producto_id
-      where p.estado in ('pagado', 'completado') and t.encargado_correo = ${correo}
+      where p.estado in ('pagado', 'completado') and t.encargado_correo = ${correo} and t.archivado_en is null
         and (t.estado not in ('aprobado', 'cancelado') or t.actualizado > ${desde})
       order by t.fecha_entrega nulls last, t.creado`,
   ]);
@@ -98,22 +98,34 @@ export async function agendaDe(sql: Sql, correo: string, diasAtras = 7, ahora = 
 
 const primer = (n: string) => n.split(/[\s@]/)[0];
 
-/** "Te asignaron una sesión": con el archivo de calendario y el botón de Google Calendar. */
-export async function avisarSesionAsignada(ctx: Ctx, pedidoId: string, sesionId: string, persona: { correo: string; nombre: string }, rol: string) {
+/**
+ * "Te asignaron una sesión" (o, con plantilla 'recordatorio_equipo', el aviso
+ * del día anterior): con los datos de la sesión, el material del productor o
+ * músico, el archivo de calendario y el botón de Google Calendar.
+ */
+export async function avisarSesionAsignada(
+  ctx: Ctx, pedidoId: string, sesionId: string, persona: { correo: string; nombre: string }, rol: string,
+  op: { plantilla?: 'sesion_asignada' | 'recordatorio_equipo'; clave?: string } = {},
+): Promise<boolean> {
   const i = await infoPedido(ctx.sql, pedidoId);
   const s = i.sesiones.find((x) => x.id === sesionId);
-  if (!s) return;
+  if (!s) return false;
   const negocio = await ajuste<Negocio>(ctx.sql, 'negocio');
   const ev = eventosEquipo(ctx, i, negocio).filter((e) => e.uid === `sesion-${sesionId}`);
   const d = i.pedido.datos ?? {};
-  await avisar(ctx, 'sesion_asignada', {
-    para: persona.correo, pedidoId,
+  const servicios = i.lineas.filter((l) => l.enSesion && l.sesionId === sesionId).map((l) => {
+    const m = l.datos?.material;
+    return [l.concepto, [l.datos?.asignado, m?.enlace, m?.referencias].filter(Boolean).join(' · ') || 'sin material todavía'] as [string, string];
+  });
+  return avisar(ctx, op.plantilla ?? 'sesion_asignada', {
+    para: persona.correo, pedidoId, clave: op.clave,
     vars: { persona: primer(persona.nombre), rol, nombre: i.cliente.nombre, numero: i.pedido.numero, espacio: i.espacio.nombreCorto, fecha: s.texto },
     bloques: {
       datos: [
         ['Cliente', i.cliente.nombre], ['Teléfono', i.cliente.telefono ?? ''], ['Sesión', `${s.texto} · ${s.modalidadNombre ?? ''}`],
         ...(d.proyecto ? [['Proyecto', String(d.proyecto)] as [string, string]] : []),
         ...(s.notas ? [['Notas', String(s.notas)] as [string, string]] : []),
+        ...servicios,
       ],
       botones: [{ texto: 'Ver mi agenda', url: `${ctx.env.sitioUrl}/admin/#/mi-agenda` }, ...ev.map((e) => ({ texto: 'Agregar a Google Calendar', url: urlGoogleCalendar(e), secundario: true }))],
     },
@@ -122,6 +134,13 @@ export async function avisarSesionAsignada(ctx: Ctx, pedidoId: string, sesionId:
 }
 
 /** "Te asignaron una pieza de postproducción". */
+/** Usuario activo del panel por su correo (para avisos a quien tiene algo asignado). */
+export async function personaPorCorreo(sql: Sql, correo: string | null | undefined) {
+  if (!correo) return null;
+  const [u] = await sql`select correo, coalesce(nombre, correo) as nombre from usuarios where activo and correo = ${correo}`;
+  return u ? { correo: u.correo as string, nombre: u.nombre as string } : null;
+}
+
 export async function avisarTrabajoAsignado(ctx: Ctx, trabajoId: string, persona: { correo: string; nombre: string }) {
   const [t] = await ctx.sql`
     select t.*, pr.nombre as producto, p.numero, p.datos->>'proyecto' as proyecto, c.nombre as cliente

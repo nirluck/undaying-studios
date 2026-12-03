@@ -8,6 +8,7 @@ import { ajuste, type Avisos, type Negocio } from './db.ts';
 import { avisar } from './correo.ts';
 import { vencerPedido } from './pedidos.ts';
 import { infoPedido, sesionesActivas, tokenCliente, urlMisReservas, urlPanelPedido, varsPedido } from './info.ts';
+import { avisarSesionAsignada, personaPorCorreo } from './equipo.ts';
 
 // deno-lint-ignore no-explicit-any
 type Fila = Record<string, any>;
@@ -171,6 +172,7 @@ export async function ejecutarTareas(ctx: Ctx) {
 
   await paso('entregas_por_vencer', async () => {
     let n = 0;
+    const correosEquipo = new Set([...(avisos.correosEquipo ?? []), ...Object.values(avisos.correosEspacio ?? {}).flat()].map((x) => x.trim().toLowerCase()));
     const ts = await ctx.sql`select t.*, pr.nombre as producto_nombre, to_char(t.fecha_entrega, 'YYYY-MM-DD') as fecha from trabajos t left join productos pr on pr.id = t.producto_id
       where t.estado in ('en_cola', 'en_proceso', 'en_revision') and t.fecha_entrega between ${hoy}::date and ${sumarDias(hoy, 1)}::date`;
     for (const t of ts) {
@@ -182,6 +184,19 @@ export async function ejecutarTareas(ctx: Ctx) {
         bloques: { datos: [['Encargado', t.encargado ?? 'sin asignar'], ['Estado', t.estado.replace('_', ' ')]], botones: [{ texto: 'Abrir en el panel', url: urlPanelPedido(ctx, t.pedidoId) }] },
       });
       if (ok) n++;
+      // También al encargado, si es usuario del panel y no está ya en la lista del equipo
+      const enc = await personaPorCorreo(ctx.sql, t.encargadoCorreo);
+      if (enc && !correosEquipo.has(enc.correo)) {
+        const ok2 = await avisar(ctx, 'trabajo_por_vencer', {
+          para: enc.correo, pedidoId: t.pedidoId, clave: `entrega-enc:${t.id}:${t.fecha}:${cuando}:${enc.correo}`,
+          vars: { ...varsPedido(i, ''), nombre: i.cliente.nombre, servicio: String(t.productoNombre ?? '').toLowerCase(), titulo: t.titulo ?? `pieza ${t.unidad}`, cuando },
+          bloques: {
+            datos: [['Estado', t.estado.replace('_', ' ')], ...(t.materialUrl ? [['Material', String(t.materialUrl)] as [string, string]] : [])],
+            botones: [{ texto: 'Ver mi agenda', url: `${ctx.env.sitioUrl}/admin/#/mi-agenda` }],
+          },
+        });
+        if (ok2) n++;
+      }
     }
     return n;
   });
@@ -238,6 +253,30 @@ export async function ejecutarTareas(ctx: Ctx) {
       },
     });
     return 1;
+  });
+
+  // El día anterior, a la hora del resumen: recordatorio a cada persona asignada
+  // a una sesión de mañana (ingeniero, productor o músico que sea usuario del panel).
+  await paso('recordatorios_equipo', async () => {
+    if (hora < (avisos.horaResumen ?? 20)) return 0;
+    const manana = sumarDias(hoy, 1);
+    const a = inicioDelDia(manana, TZ);
+    const b = inicioDelDia(sumarDias(manana, 1), TZ);
+    const filas = await ctx.sql`
+      select s.id, s.pedido_id, s.ingeniero_correo as correo, 'ingeniero' as rol
+        from sesiones s join pedidos p on p.id = s.pedido_id
+        where s.estado = 'activa' and p.estado in ('pagado', 'pendiente_pago') and s.inicio >= ${a} and s.inicio < ${b} and s.ingeniero_correo is not null
+      union all
+      select s.id, s.pedido_id, l.datos->>'asignado_correo', lower(coalesce(pr.nombre, l.concepto))
+        from lineas l join sesiones s on s.id = l.sesion_id join pedidos p on p.id = s.pedido_id left join productos pr on pr.id = l.ref
+        where s.estado = 'activa' and p.estado in ('pagado', 'pendiente_pago') and s.inicio >= ${a} and s.inicio < ${b} and l.datos->>'asignado_correo' is not null`;
+    let n = 0;
+    for (const f of filas) {
+      const persona = await personaPorCorreo(ctx.sql, f.correo);
+      if (!persona) continue;
+      if (await avisarSesionAsignada(ctx, f.pedidoId, f.id, persona, f.rol, { plantilla: 'recordatorio_equipo', clave: `rec-equipo:${f.id}:${persona.correo}:${manana}` })) n++;
+    }
+    return n;
   });
 
   await paso('resumen_semanal', async () => {
