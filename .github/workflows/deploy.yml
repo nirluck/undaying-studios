@@ -80,7 +80,11 @@ jobs:
           else
             git worktree add --orphan -b sitio-publicado publicado
           fi
-          rsync -a --delete --exclude .git dist/ publicado/
+          # Se reemplaza todo (menos .git) en lugar de rsync: rsync se salta
+          # archivos con el mismo tamaño y fecha aunque cambie su contenido
+          # (pasó con admin/index.html y dejó el panel apuntando a un JS viejo).
+          find publicado -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. publicado/
           cd publicado
           git add -A
           if git diff --cached --quiet; then echo "Sin cambios en el sitio."; exit 0; fi
