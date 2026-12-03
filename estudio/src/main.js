@@ -6,6 +6,7 @@ import '../../shared/styles/base.css';
 import '../../shared/styles/components.css';
 import './estudio.css';
 import { iniciarReservas, reservasActivas, preciosEstudio } from '../../shared/reservas/landing.ts';
+import { iniciarSubmenus } from '../../shared/submenu.js';
 import {
   LINKS, HERO, YOUTUBE, PRICING, ROOMS, GEAR, FEATURED, TRACKS, CLIENTS, ARTISTS, REVIEWS, REVIEWS_HIDDEN, FAQS, AUDIENCES, HOURS, ADDRESS,
 } from './data.js';
@@ -147,6 +148,7 @@ const drawer = $('#drawer');
 const burger = $('#burger');
 const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 24);
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+iniciarSubmenus();
 function closeDrawer() { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); lenis?.start(); }
 burger.addEventListener('click', () => {
   const open = !drawer.classList.contains('is-open');

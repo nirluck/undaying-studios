@@ -7,7 +7,7 @@
 /* La cinta lleva el doble de logos con artistas: más lenta para que se lean */
 .clients__row { animation-duration: 90s; }
 
-/* ---------- Menú: con 5 enlaces cabe completo desde 1024 px ---------- */
+/* ---------- Menú: con sus 7 enlaces cabe completo desde 1024 px ---------- */
 @media (min-width: 1024px) {
   .nav__links { display: flex; }
   .nav__burger { display: none; }
