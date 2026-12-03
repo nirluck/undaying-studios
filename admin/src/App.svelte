@@ -19,6 +19,7 @@
   import Reportes from './vistas/Reportes.svelte';
   import Usuarios from './vistas/Usuarios.svelte';
   import Ajustes from './vistas/Ajustes.svelte';
+  // La guía de uso se descarga solo al abrirla.
 
   let estado = $state<'cargando' | 'fuera' | 'dentro'>('cargando');
   let mensaje = $state('');
@@ -104,6 +105,8 @@
     { href: '/reportes', texto: 'Reportes', roles: [] },
     { href: '/usuarios', texto: 'Usuarios', roles: [] },
     { href: '/ajustes', texto: 'Ajustes', roles: [] },
+    { grupo: 'Ayuda' },
+    { href: '/guia', texto: 'Guía de uso', roles: ['operacion', 'postproduccion', 'ingeniero'] },
   ] as { href?: string; texto?: string; roles?: string[]; grupo?: string; cuenta?: number }[]);
 
   // Un título de grupo solo se muestra si el usuario ve algún enlace de ese grupo
@@ -188,6 +191,7 @@
         {:else if partes[0] === 'reportes'}<Reportes />
         {:else if partes[0] === 'usuarios'}<Usuarios />
         {:else if partes[0] === 'ajustes'}<Ajustes />
+        {:else if partes[0] === 'guia'}{#await import('./vistas/Guia.svelte')}<p class="mute">Cargando la guía…</p>{:then m}<m.default />{/await}
         {:else}<p>Página no encontrada.</p>{/if}
       {/key}
     </main>

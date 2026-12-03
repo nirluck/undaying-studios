@@ -32,10 +32,10 @@
         : { ...x, ventajas: (x.ventajas ?? []).join('\n'), horaExtra: x.horaExtra.precio, horaExtraNuevo: x.horaExtra.nuevo, horaExtraDesde: fechaInput(x.horaExtra.desde), tarea: x.tarea ?? '' };
     } else if (t === 'extras') {
       edit = nuevo ? { nuevo, espacioId: espacio, nombre: '', descripcion: '', precio: null, precioNuevo: null, precioNuevoDesde: '', anticipacionDias: 0, bloqueoAntesDias: 0, bloqueoDespuesDias: 0, bloques: [], opciones: [], unaVezPorRacha: false, tarea: '', orden: 9, activo: true }
-        : { ...x, precio: x.precio.precio, precioNuevo: x.precio.nuevo, precioNuevoDesde: fechaInput(x.precio.desde), bloques: x.bloques ?? [], opciones: structuredClone(x.opciones ?? []), tarea: x.tarea ?? '' };
+        : { ...x, precio: x.precio.precio, precioNuevo: x.precio.nuevo, precioNuevoDesde: fechaInput(x.precio.desde), bloques: x.bloques ?? [], opciones: $state.snapshot(x.opciones ?? []), tarea: x.tarea ?? '' };
     } else if (t === 'productos') {
       edit = nuevo ? { nuevo, espacioId: espacio, nombre: '', descripcion: '', precio: 0, precioNuevo: null, precioNuevoDesde: '', unidad: 'cancion', requiereSesion: false, maxPorSesion: null, maxCantidad: 20, revisiones: 0, precioRevision: null, entregaDias: null, generaTrabajo: true, tarea: '', campos: [], orden: 9, activo: true }
-        : { ...x, precio: x.precio.precio, precioNuevo: x.precio.nuevo, precioNuevoDesde: fechaInput(x.precio.desde), campos: structuredClone(x.campos ?? []), tarea: x.tarea ?? '' };
+        : { ...x, precio: x.precio.precio, precioNuevo: x.precio.nuevo, precioNuevoDesde: fechaInput(x.precio.desde), campos: $state.snapshot(x.campos ?? []), tarea: x.tarea ?? '' };
     } else if (t === 'paquetes') {
       edit = nuevo ? { nuevo, espacioId: espacio, nombre: '', descripcion: '', bloqueId: '', modalidadId: '', productos: {}, orden: 9, activo: true } : { ...x, productos: { ...x.productos } };
     } else if (t === 'tipos_cargo') {
