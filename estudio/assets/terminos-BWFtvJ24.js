@@ -1,0 +1,1 @@
+import"./base-BvaIGoKR.js";/* empty css              */document.querySelectorAll(`[data-year]`).forEach(e=>e.textContent=new Date().getFullYear());

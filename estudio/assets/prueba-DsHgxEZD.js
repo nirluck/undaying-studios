@@ -1,0 +1,31 @@
+import"./base-BvaIGoKR.js";import{G as e,_ as t,d as n,g as r,u as i}from"./data-BbYY9Nf_.js";/* empty css              *//* empty css                 */var a=(e,t=document)=>t.querySelector(e),o=(e,t=document)=>[...t.querySelectorAll(e)],s=e=>`$`+Math.round(e).toLocaleString(`es-MX`),c=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,l=(e=``)=>`https://wa.me/${i.whatsappNumber}${e?`?text=`+encodeURIComponent(e):``}`,u=e(),d=a(`#prDemo`);d.hidden=!1,d.innerHTML=u?`<b>Página de prueba</b> con el catálogo y la agenda del sistema de reservas. Los pagos van a Stripe en modo de prueba.`:`<b>Sin sistema de reservas:</b> esta página necesita VITE_RESERVAS_API para abrir el cotizador. Mientras, los botones van a WhatsApp.`;var f=`ing`,p=n.blocks,m=e=>p[0].price[e]/p[0].hours,h=(e,t)=>`${e.hours} horas ${t===`dry`?`sin ingeniero (Dry Hire)`:`con ingeniero`}`;function g(){a(`#modeSwitch`).innerHTML=Object.entries(n.modes).map(([e,t])=>`<button type="button" role="radio" aria-checked="${e===f}" data-mode="${e}"><b>${t.label}</b><span>${t.note}</span></button>`).join(``),a(`#pricingGrid`).innerHTML=p.map((e,t)=>{let r=e.price[f],i=m(f)*e.hours,a=u?`<button class="btn btn--primary btn--block" type="button" data-book="${e.id}-${f}">Reservar ${e.hours} horas</button>`:`<a class="btn btn--primary btn--block" href="${l(`Hola, quiero reservar ${h(e,f)}. ¿Qué fechas tienen disponibles?`)}" target="_blank" rel="noopener">Reservar ${e.hours} horas</a>`;return`
+    <article class="plan ${e.hot?`plan--hot`:``}">
+      <span class="plan__badge ${e.hot?``:`plan__badge--alt`} ${t===0?`plan__badge--base`:``}">${e.badge}</span>
+      <div class="plan__head"><b>${e.hours}<small>horas</small></b></div>
+      <p class="plan__price"><span>${s(r)}</span><small>MXN</small></p>
+      <p class="plan__per">${r<i?`<s>${s(i)}</s> · `:``}${s(r/e.hours)} por hora</p>
+      <ul class="plan__perks">${n.perks[f].map(e=>`<li>${c}${e}</li>`).join(``)}</ul>
+      ${a}
+    </article>`}).join(``),a(`#podcastStrip`).innerHTML=`
+    <div class="podcast-strip__body">
+      <p class="eyebrow">${n.podcast.name}</p>
+      <p>${n.podcast.desc}</p>
+    </div>
+    <a class="btn btn--ghost" href="${l(n.podcast.whatsapp)}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>`}a(`#pricingPolicy`).textContent=n.policy,a(`#modeSwitch`).addEventListener(`click`,e=>{let t=e.target.closest(`[data-mode]`);t&&(f=t.dataset.mode,g())});var _={edicion:[`cr-06`,`Sesión abierta en Pro Tools en el Control Room`],mezcla:[`eb-02`,`Consola y equipo analógico del Estudio B`],master:[`eb-03`,`Estudio B de mezcla y máster`],vocal:[`engineer`,`Micrófono de voz en el estudio`],productor:[`cr-07`,`Productor trabajando con un músico en el Control Room`],musico:[`live-01`,`Baterista preparando su set en el Live Room`]},v=e=>{let t=_[e];return t?`<figure class="prod__img"><img src="../img/${t[0]}-800.webp" srcset="../img/${t[0]}-400.webp 400w, ../img/${t[0]}-800.webp 800w" sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 100vw" alt="${t[1]}" loading="lazy" decoding="async" /></figure>`:``},y=e=>`<button class="btn btn--ghost btn--sm" type="button" data-add="${e}">Solicitar</button>`,b=`<p class="prod__count" aria-live="polite"></p>`;function x(){a(`#postGrid`).innerHTML=n.products.map(e=>`
+  <article class="prod prod--foto" data-id="${e.id}">
+    ${v(e.id)}
+    <div class="prod__head"><b>${e.name}</b><p class="prod__price">${s(e.price)}<span>${e.unit}</span></p></div>
+    <p class="prod__desc">${e.desc}</p>
+    <div class="prod__foot">${y(e.id)}${b}</div>
+  </article>`).join(``),a(`#legalList`).innerHTML=n.legal.map(e=>`
+  <li class="litem" data-id="${e.id}">
+    <div class="litem__info">
+      <b>${e.name}</b>
+      <p>${e.desc}</p>
+    </div>
+    <div class="litem__lado">
+      <p class="litem__precio">${s(e.price)}${e.bundle!=null&&e.bundle<e.price?`<span>${s(e.bundle)} con horas de estudio</span>`:``}</p>
+      ${y(e.id)}
+    </div>
+    ${b}
+  </li>`).join(``),C(S)}var S=null;function C(e){S=e,o(`#postGrid [data-id], #legalList [data-id]`).forEach(t=>{let n=(e?.productos??[]).filter(e=>e.id===t.dataset.id).reduce((e,t)=>e+t.cantidad,0);t.classList.toggle(`is-added`,n>0),a(`.prod__count`,t).innerHTML=n?`${n} en tu cotización · <a href="#cotizador" data-ver-cotizacion>Ver cotización</a>`:``})}a(`#qPresets`).innerHTML=n.presets.map(e=>`<button class="qopt" type="button" data-preset="${e.id}"><b>${e.name}</b><span>${e.desc}</span></button>`).join(``),a(`#qWa`).setAttribute(`href`,l(`Hola, quiero cotizar una sesión en Undying Studios.`)),a(`#qFoot`).textContent=`${n.policy} Reprogramación sin costo con 48 horas de anticipación. No hay reembolsos por cancelación.`;var w=0;function T(e){let t=a(`#toast`);t.textContent=e,t.classList.add(`is-on`),clearTimeout(w),w=window.setTimeout(()=>t.classList.remove(`is-on`),2800)}var E=r(`estudio`,{etapas:!0,boton:e=>({tipo:`reserva`,abrir:{bloqueId:`estudio-${e.split(`-`)[0]}`,modalidadId:`estudio-${e.split(`-`)[1]}`}}),alCambiar:e=>C(e),aviso:e=>T(e)});g(),x(),E?.catalogo().then(e=>{t(n,e)&&(g(),x())}).catch(()=>{});var D=e=>[...n.products,...n.legal].find(t=>t.id===e)?.name??``,O=e=>n.products.find(t=>t.id===e)?.unit===`por sesión`;function k(e){let t=n.presets.find(t=>t.id===e);if(t){if(!E){window.open(l(`Hola, quiero cotizar: ${t.name}. ${t.desc}`),`_blank`,`noopener`);return}E.abrir({etapa:`estudio`,carrito:{sesiones:[{bloqueId:`estudio-${t.block}`,modalidadId:`estudio-${f}`,inicio:null,extras:[]}],productos:Object.entries(t.products).map(([e,t])=>({id:e,cantidad:t,sesion:O(e)?0:null}))}})}}document.addEventListener(`click`,e=>{let t=e.target,n=t.closest(`[data-preset]`);if(n){k(n.dataset.preset);return}let r=t.closest(`[data-add]`);if(r){E?E.abrir({producto:r.dataset.add}):window.open(l(`Hola, quiero cotizar este servicio: ${D(r.dataset.add)}.`),`_blank`,`noopener`);return}t.closest(`[data-ver-cotizacion], #qStart`)&&(e.preventDefault(),E?E.abrir({etapa:t.closest(`#legalList`)?`legal`:t.closest(`#postGrid`)?`post`:void 0}):window.open(a(`#qWa`).getAttribute(`href`),`_blank`,`noopener`))});

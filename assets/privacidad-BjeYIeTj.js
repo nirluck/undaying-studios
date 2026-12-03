@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-P2Xu9kJm.js";/* empty css              */document.querySelectorAll(`[data-year]`).forEach(e=>e.textContent=new Date().getFullYear());
