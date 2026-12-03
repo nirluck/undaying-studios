@@ -418,7 +418,7 @@ export const PRICING = {
     { id: 'edicion', name: 'Edición multitrack', desc: 'Limpieza, alineación y cuantización rítmica para sesiones de hasta 24 tracks.', price: 4400, unit: 'por canción' },
     { id: 'mezcla', name: 'Mezcla multitrack', desc: 'Balance de niveles, limpieza de frecuencias, procesamiento y diseño espacial de pistas en formato estéreo. Incluye 2 revisiones.', price: 6900, unit: 'por canción' },
     { id: 'master', name: 'Máster por track', desc: 'Optimización y nivelación comercial de tu mezcla estéreo para plataformas de streaming y medios físicos. Incluye 2 revisiones.', price: 3000, unit: 'por canción' },
-    { id: 'vocal', name: 'Edición y afinación vocal', desc: 'Comping, limpieza, alineación rítmica y afinación detallada de hasta 6 pistas de voz por canción.', price: 3800, unit: 'por canción' },
+    { id: 'vocal', name: 'Edición y afinación vocal', desc: 'Comping, limpieza, alineación rítmica y afinación detallada de hasta 6 pistas de voz por canción. Incluye 2 revisiones.', price: 3800, unit: 'por canción' },
     { id: 'productor', name: 'Productor musical', desc: 'Dirección artística, arreglos y producción musical durante la sesión de grabación.', price: 7000, unit: 'por sesión' },
     { id: 'musico', name: 'Músico de sesión', desc: 'Músico profesional de nuestra red.', price: 2500, unit: 'por sesión' },
   ],
