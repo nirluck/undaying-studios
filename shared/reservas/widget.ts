@@ -197,7 +197,7 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
     dlg.innerHTML = `
       <div class="rv__panel">
         <header class="rv__cab">
-          <div><p class="eyebrow">Reserva en línea</p><h2 id="rv-titulo">${esc(titulo)}</h2></div>
+          <div><p class="eyebrow">Reserva en línea</p><h2 id="rv-titulo" tabindex="-1">${esc(titulo)}</h2></div>
           <ol class="rv__pasos" aria-label="Pasos"></ol>
           <button class="rv__cerrar" type="button" aria-label="Cerrar">×</button>
         </header>
@@ -219,8 +219,40 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
     return dlg;
   }
 
+  // Repintar con innerHTML borra el control que tenía el foco y el teclado
+  // (o el lector de pantalla) quedaba en el <body>. Antes de repintar se
+  // guarda cómo encontrar ese control (sus atributos data-* y name, dentro de
+  // su sesión) y después se le devuelve el foco al equivalente nuevo. Si ya
+  // no existe (se quitó la sesión, se cambió de etapa), va al título.
+  function guardarFoco(): () => void {
+    const antes = document.activeElement as HTMLElement | null;
+    if (!dlg || !antes || antes === dlg || !dlg.contains(antes)) return () => {};
+    const attrs = [...antes.attributes].filter((a) => a.name.startsWith('data-') || a.name === 'name');
+    const propio = attrs.length ? antes.tagName.toLowerCase() + attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('') : '';
+    const ses = antes.closest<HTMLElement>('[data-sesion]')?.dataset.sesion;
+    const dentro = (s: string) => (ses != null ? `[data-sesion="${ses}"] ${s}` : s);
+    const prod = antes.dataset.prod;
+    const candidatos = [
+      propio && dentro(propio),
+      prod && dentro(`[data-prod="${CSS.escape(prod)}"]`),
+    ].filter(Boolean) as string[];
+    const valor = antes instanceof HTMLInputElement && antes.type !== 'checkbox' ? antes.value : null;
+    return () => {
+      if (!dlg || (antes.isConnected && dlg.contains(document.activeElement))) return;
+      let nuevo: HTMLElement | null = null;
+      for (const s of candidatos) {
+        nuevo = [...dlg.querySelectorAll<HTMLElement>(s)].find((e) => !(e as HTMLButtonElement).disabled) ?? null;
+        if (nuevo) break;
+      }
+      nuevo ??= dlg.querySelector<HTMLElement>('#rv-titulo');
+      if (valor != null && nuevo instanceof HTMLInputElement) nuevo.value = valor;
+      nuevo?.focus({ preventScroll: true });
+    };
+  }
+
   function pintar() {
     if (!dlg) return;
+    const devolverFoco = guardarFoco();
     const pasos = $('.rv__pasos', dlg);
     if (conEtapas) {
       // Las etapas ya vistas se pueden volver a abrir desde aquí.
@@ -240,6 +272,7 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
     if (paso === 1) (conEtapas ? pintarEtapa : pintarPedido)(p);
     else if (paso === 2) pintarDatos(p);
     pintarResumen();
+    devolverFoco();
   }
 
   function pintarPedido(p: HTMLElement) {
@@ -461,6 +494,7 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
 
   function pintarResumen() {
     if (!dlg) return;
+    const devolverFoco = guardarFoco();
     const q = cotizacion();
     const a = $('.rv__resumen', dlg);
     const barra = $('.rv__barra span', dlg);
@@ -508,7 +542,7 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
         <p class="rv-iva">IVA incluido${q.total ? ` (${dinero(q.iva)})` : ''}.</p>` : '<p class="rv-ayuda">Todavía no hay nada en tu pedido.</p>'}
       ${paso === 1 && q.lineas.length ? `
         <details class="rv-cupon" ${cuponAplicado ? 'open' : ''}><summary>¿Tienes un cupón?</summary>
-          <div class="rv-cupon__fila"><input class="rv-input rv-input--sm" data-cupon value="${esc(cuponAplicado ?? '')}" placeholder="Código" maxlength="40" /><button type="button" class="btn btn--ghost btn--sm" data-aplicar-cupon>${cuponAplicado ? 'Quitar' : 'Aplicar'}</button></div>
+          <div class="rv-cupon__fila"><input class="rv-input rv-input--sm" data-cupon aria-label="Código de descuento" value="${esc(cuponAplicado ?? '')}" placeholder="Código" maxlength="40" /><button type="button" class="btn btn--ghost btn--sm" data-aplicar-cupon>${cuponAplicado ? 'Quitar' : 'Aplicar'}</button></div>
         </details>` : ''}
       ${errores.map((e) => `<p class="rv-error">${esc(e.mensaje)}</p>`).join('')}
       ${q.avisos.map((e) => `<p class="rv-aviso">${esc(e.mensaje)}</p>`).join('')}
@@ -523,6 +557,7 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
           <a class="rv-link" target="_blank" rel="noopener" href="https://wa.me/${r.negocio.whatsapp}?text=${encodeURIComponent(`Hola, armé esta cotización en la página: ${compartido.url}`)}">Mandarla por WhatsApp</a>`
         : '<button type="button" class="rv-link" data-compartir>Guardar y compartir esta cotización</button>'}
       </div>` : ''}`;
+    devolverFoco();
   }
 
   // ---------- Eventos ----------

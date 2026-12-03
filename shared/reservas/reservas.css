@@ -78,7 +78,7 @@ html.rv-abierto, html.rv-abierto body { overflow: hidden; }
   display: grid; gap: 2px; transition: border-color 0.2s, background 0.2s;
 }
 .rv-op b, .rv-bloque b { color: var(--ink); font-weight: 600; }
-.rv-op span, .rv-bloque span { font-size: 13px; color: var(--ink-3); }
+.rv-op span, .rv-bloque span { font-size: 13px; color: #b0aba5; } /* 5:1 también sobre la opción elegida */
 .rv-op:hover, .rv-bloque:hover { border-color: var(--orange-2); }
 .rv-op[aria-checked="true"], .rv-bloque[aria-checked="true"] { border-color: var(--orange); background: rgba(201, 116, 56, 0.12); }
 .rv-bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
@@ -129,10 +129,10 @@ html.rv-abierto, html.rv-abierto body { overflow: hidden; }
 .cal__nav:not(:disabled):hover { border-color: var(--orange-2); color: var(--orange-3); }
 .cal__nav:disabled { opacity: 0.3; cursor: default; }
 .cal__semana, .cal__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
-.cal__semana span { font-size: 11px; color: var(--ink-4); letter-spacing: 0.08em; }
+.cal__semana span { font-size: 11px; color: var(--ink-3); letter-spacing: 0.08em; }
 .cal__dias.is-cargando { opacity: 0.45; }
 .cal__dia { height: clamp(40px, 7.5cqi, 54px); border-radius: 10px; font-size: 14px; color: var(--ink-4); position: relative; transition: border-color 0.15s, background 0.15s; }
-.cal__leyenda { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-4); }
+.cal__leyenda { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
 .cal__leyenda i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange-2); }
 .cal__dia.is-libre { color: var(--ink); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
 .cal__dia.is-libre::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--orange-2); }
@@ -219,6 +219,7 @@ select.rv-input { appearance: auto; }
 .mr { max-width: 920px; margin: 0 auto; padding: 120px var(--gutter) 80px; min-height: 70vh; }
 .mr h1 { font-family: var(--f-display); color: var(--ink); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin-bottom: 12px; }
 .mr > p { margin-bottom: 24px; }
+.mr h1:focus { outline: none; }
 .mr-card { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card-flat); padding: 20px; margin-bottom: 16px; display: grid; gap: 14px; }
 .mr-card__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .mr-card__cab h2 { font-family: var(--f-display); color: var(--ink); font-size: 20px; }

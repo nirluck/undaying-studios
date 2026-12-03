@@ -662,7 +662,7 @@ const revEl = $('#reviews');
 revEl.innerHTML = REVIEWS.items.filter((t) => !REVIEWS_HIDDEN.includes(t.name)).map((t) => `
   <article class="review">
     <div class="review__who"><span class="review__avatar">${esc(t.name.split(' ').map((n) => n[0]).slice(0, 2).join(''))}</span><div><b>${esc(t.name)}</b><span>Reseña de Google</span></div></div>
-    <p class="stars" aria-label="5 estrellas">★★★★★</p>
+    <p class="stars" role="img" aria-label="5 estrellas">★★★★★</p>
     <p class="review__text">${esc(t.text)}</p>
   </article>`).join('');
 (() => {
