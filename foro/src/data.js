@@ -75,7 +75,7 @@ export const FAQS = [
   },
   {
     q: '¿Qué incluye la renta?',
-    a: 'Foro de 72 m², ciclorama blanco de 6 x 6.5 x 3.5 m, equipo de iluminación y audio esencial, zona de tramoya con altura de 3.5 m, y acceso a camerinos, sala de estar y terraza.',
+    a: 'Foro de 72 m², ciclorama blanco de 6 x 6.5 x 3.5 m, equipo de iluminación esencial, zona de tramoya con altura de 3.5 m, y acceso a camerinos, sala de estar y terraza.',
   },
   {
     q: '¿Puedo cambiar el color del ciclorama?',
@@ -87,7 +87,7 @@ export const FAQS = [
   },
   {
     q: '¿Cuántas personas pueden estar en el foro?',
-    a: 'El aforo es de 25 personas. Envía la lista completa del crew, talentos y acompañantes con al menos 24 horas de anticipación; las personas no registradas pueden quedarse fuera o generar un cargo de $100 MXN por persona.',
+    a: 'El aforo es de 25 personas. Envía la lista completa del crew, talentos y acompañantes con al menos 24 horas de anticipación; las personas no registradas pueden quedarse fuera.',
   },
   {
     q: '¿Qué pasa al terminar mi tiempo?',

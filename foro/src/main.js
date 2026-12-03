@@ -177,7 +177,7 @@ $$('[data-slider]').forEach((root) => {
 /* =====================================================================
    Tarifas (tarjetas de la página actual)
    ===================================================================== */
-const INCLUDES = ['Foro de 72 m²', 'Ciclorama <b>Blanco</b> de 6 x 6.5 x 3.5', 'Equipo de iluminación y audio esencial', 'Zona de tramoya con altura de 3.5', 'Camerinos, sala de estar, terraza'];
+const INCLUDES = ['Foro de 72 m²', 'Ciclorama <b>Blanco</b> de 6 x 6.5 x 3.5', 'Equipo de iluminación esencial', 'Zona de tramoya con altura de 3.5', 'Camerinos, sala de estar, terraza'];
 // Al repintar con precios del panel ya no se anima la entrada.
 const renderTarifas = (animar = false) => {
 $('#pricingGrid').innerHTML = PRICING.blocks.map((b) => `

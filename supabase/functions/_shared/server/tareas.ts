@@ -52,7 +52,7 @@ export async function ejecutarTareas(ctx: Ctx) {
       const token = await tokenCliente(ctx, i.cliente.id, 30);
       const enlace = urlMisReservas(ctx, token);
       const lista: string[] = [];
-      if (i.espacio.id === 'foro') lista.push(`Registra a tu equipo e invitados en "Mis reservas" (aforo de ${i.espacio.aforo ?? 25} personas). Las visitas sin registro tienen un cargo de $100 por persona.`);
+      if (i.espacio.id === 'foro') lista.push(`Registra a tu equipo e invitados en "Mis reservas" (aforo de ${i.espacio.aforo ?? 25} personas). Las personas sin registro pueden quedarse fuera.`);
       if (i.trabajos.some((t) => t.estado === 'esperando_material')) lista.push('Todavía no recibimos el material de tu postproducción.');
       const ok = await avisar(ctx, 'recordatorio_sesion', {
         para: i.cliente.correo, pedidoId: i.pedido.id, clave: `rec:${h}:${s.id}:${new Date(s.inicio).toISOString()}`,
