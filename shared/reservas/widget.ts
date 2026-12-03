@@ -77,6 +77,9 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
   let error = '';
   let enviando = false;
   let compartido: { url: string } | null = null;
+  // Ícono "copiar enlace" del resumen: el último enlace copiado y para qué carrito
+  let enlaceCopiado: { clave: string; url: string } | null = null;
+  let copiado = false;
   const errorSesion = new Map<number, string>();
   const ocupacionMes = new Map<string, Promise<Rango[]>>();
   const datosKey = 'rv-datos';
@@ -535,8 +538,11 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
         : `<button type="button" class="btn btn--primary btn--block" data-pagar ${enviando || !q.pagable ? 'disabled' : ''}>${enviando ? 'Abriendo el pago…' : q.total > 0 ? `Pagar ${dinero(q.total)}` : 'Confirmar con mi saldo a favor'}</button>
           <button type="button" class="rv-link" data-volver>Volver a mi pedido</button>`;
     }
+    const COPIAR = copiado
+      ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5v-.4A1.6 1.6 0 0 0 8.9 1.5H4.1A1.6 1.6 0 0 0 2.5 3.1v4.8a1.6 1.6 0 0 0 1.6 1.6h.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
     a.innerHTML = `
-      <h3>Resumen</h3>
+      <div class="rv-resumen__cab"><h3>Resumen</h3>${paso === 1 && q.lineas.length ? `<button type="button" class="rv-copiar${copiado ? ' is-ok' : ''}" data-copiar-enlace aria-label="${copiado ? 'Enlace copiado' : 'Copiar enlace de esta cotización'}" title="${copiado ? 'Enlace copiado' : 'Copiar enlace de esta cotización'}">${copiado ? '<span>Copiado</span>' : ''}${COPIAR}</button>` : ''}</div>
       ${q.lineas.length ? `<ul class="rv-lineas">${q.lineas.map((l) => `<li><span>${esc(l.concepto)}</span><b>${l.seCotiza ? 'por cotizar' : dinero(l.importe)}</b></li>`).join('')}</ul>
         <p class="rv-total"><span>Total</span><b>${dinero(q.total)} <small>MXN</small></b></p>
         <p class="rv-iva">IVA incluido${q.total ? ` (${dinero(q.iva)})` : ''}.</p>` : '<p class="rv-ayuda">Todavía no hay nada en tu pedido.</p>'}
@@ -647,6 +653,23 @@ export function crearReservas(espacioId: string, ajustes: OpcionesReservas = {})
           compartido = await llamar<{ url: string }>('POST', '/cotizaciones', { carrito });
           pintarResumen();
         } catch (e) { error = (e as Error).message; pintarResumen(); }
+      } else if (btn('[data-copiar-enlace]')) {
+        // Enlace a lo que está armado, sin fecha: quien lo abre elige la suya.
+        // Si el carrito no cambió, se reusa el mismo enlace.
+        const sinFecha = { ...carrito, sesiones: carrito.sesiones.map((s) => ({ ...s, inicio: null })) };
+        const clave = JSON.stringify(sinFecha);
+        try {
+          if (enlaceCopiado?.clave !== clave) enlaceCopiado = { clave, url: (await llamar<{ url: string }>('POST', '/cotizaciones', { carrito: sinFecha })).url };
+          await navigator.clipboard.writeText(enlaceCopiado.url);
+          copiado = true;
+          pintarResumen();
+          setTimeout(() => { copiado = false; if (dlg?.open) pintarResumen(); }, 2000);
+        } catch (e) {
+          // Sin permiso para copiar: se muestra el enlace para copiarlo a mano.
+          if (enlaceCopiado?.clave === clave) compartido = { url: enlaceCopiado.url };
+          else error = (e as Error).message;
+          pintarResumen();
+        }
       } else if (btn('[data-copiar]')) {
         (btn('[data-copiar]') as HTMLInputElement).select();
         navigator.clipboard?.writeText(compartido!.url).catch(() => {});

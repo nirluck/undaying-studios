@@ -212,6 +212,12 @@ select.rv-input { appearance: auto; }
 .rv-cupon summary { cursor: pointer; font-size: 13px; color: var(--ink-3); }
 .rv-cupon__fila { display: flex; gap: 8px; margin-top: 8px; }
 .rv-compartir { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+/* Ícono "copiar enlace" junto a Resumen */
+.rv-resumen__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rv-copiar { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-width: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; color: var(--ink-3); font-size: 12px; transition: color .2s, border-color .2s; }
+.rv-copiar svg { width: 16px; height: 16px; flex: none; }
+.rv-copiar:hover, .rv-copiar:focus-visible { color: var(--ink); border-color: var(--line-2); }
+.rv-copiar.is-ok { color: #8fe9b6; }
 .rv-listo { padding: 40px 0; display: grid; gap: 10px; }
 .rv-listo h3 { font-size: 24px; }
 
