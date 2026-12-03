@@ -1,7 +1,7 @@
 <script lang="ts">
   import { borrar, put } from '../lib/api';
   import { catalogo } from '../lib/catalogo';
-  import { dinero, intentar, puede } from '../lib/util.svelte';
+  import { avisar, dinero, intentar, puede } from '../lib/util.svelte';
   import Modal from '../lib/Modal.svelte';
   import { ahorroBloque, precioVigente } from '../../../supabase/functions/_shared/core/precios.ts';
   import { horasTexto } from '../../../supabase/functions/_shared/core/util.ts';
@@ -51,7 +51,9 @@
 
   async function guardar() {
     const e = edit;
-    const id = e.id ?? (tabla === 'bloques' ? `${espacio}-${e.horas}h` : `${espacio}-${slug(e.nombre)}`);
+    // Los cupones se identifican por su código (no tienen nombre ni id)
+    const id = e.id ?? (tabla === 'bloques' ? `${espacio}-${e.horas}h` : e.nombre ? `${espacio}-${slug(e.nombre)}` : '');
+    if (tabla === 'cupones' && !String(e.codigo ?? '').trim()) { avisar('Escribe el código del cupón.', true); return; }
     let ok: unknown;
     if (tabla === 'bloques') {
       ok = await intentar(async () => {

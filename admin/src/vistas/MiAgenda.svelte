@@ -3,6 +3,9 @@
   // músico) y piezas de postproducción. Es la vista principal del rol Ingeniero.
   import { get, post } from '../lib/api';
   import { ESTADO_TRABAJO, fechaSola, hora, intentar, puede, sesion, TZ } from '../lib/util.svelte';
+  import { irA } from '../lib/irA';
+  // El rol Ingeniero no entra a la ficha del pedido ni al tablero: todo lo tiene aquí
+  const navega = $derived(puede('operacion', 'postproduccion'));
 
   let datos = $state<{ sesiones: any[]; trabajos: any[] } | null>(null);
   const cargar = async () => { datos = await intentar(() => get('/admin/mio')); };
@@ -31,7 +34,7 @@
         <h2>Próximas sesiones</h2>
         <div class="lista">
           {#each proximas as s}
-            <div class="pila" style="gap:6px">
+            <div class="pila" style="gap:6px" use:irA={navega ? '#/pedidos/' + s.pedidoId : null}>
               <div class="fila entre">
                 <b style="color:var(--ink)">{dia(s.inicio) === hoy ? 'Hoy' : fechaSola(s.inicio)} · {hora(s.inicio)}–{hora(s.fin)}</b>
                 <span class="badge">{s.espacio} · {s.horas ?? ''} h</span>
@@ -60,7 +63,7 @@
         <div class="lista">
           {#each datos.trabajos as t}
             {@const tarde = t.fechaEntrega && String(t.fechaEntrega).slice(0, 10) < hoy && ['en_cola', 'en_proceso', 'en_revision'].includes(t.estado)}
-            <div class="pila" style="gap:6px">
+            <div class="pila" style="gap:6px" use:irA={navega ? '#/postproduccion?pieza=' + t.id : null}>
               <div class="fila entre">
                 <span><b style="color:var(--ink)">{t.producto}</b> · {t.titulo ?? `pieza ${t.unidad}`}</span>
                 <span class="badge {t.estado}">{ESTADO_TRABAJO[t.estado]}</span>

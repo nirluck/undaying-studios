@@ -87,6 +87,9 @@ table.tabla { width: 100%; border-collapse: collapse; }
 .tabla td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tabla tr.clic { cursor: pointer; }
 .tabla tr.clic:hover td { background: var(--bg-3); }
+/* Bloques que llevan a otra vista (use:irA en lib/irA.ts) */
+.clicable { cursor: pointer; margin: -6px -8px; padding: 6px 8px; border-radius: 8px; transition: background .15s; }
+.clicable:hover { background: var(--bg-3); }
 .tabla .num { text-align: right; white-space: nowrap; }
 .desplazable { overflow-x: auto; }
 

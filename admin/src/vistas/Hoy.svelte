@@ -1,6 +1,7 @@
 <script lang="ts">
   import { get, post } from '../lib/api';
   import { dinero, ESPACIO, fechaHora, fechaSola, hora, intentar, puede, ESTADO_TRABAJO } from '../lib/util.svelte';
+  import { irA } from '../lib/irA';
 
   let r = $state<any>(null);
   let error = $state('');
@@ -41,7 +42,7 @@
           {#if !ses.length && !vis.length && !blo.length}<p class="mute">Nada agendado.</p>{/if}
           <div class="lista" style="margin-top:10px">
             {#each ses as s}
-              <div class="pila" style="gap:6px">
+              <div class="pila" style="gap:6px" use:irA={'#/pedidos/' + s.pedidoId}>
                 <div class="fila entre">
                   <span><b style="color:var(--ink)">{hora(s.inicio)}–{hora(s.fin)}</b> · {ESPACIO[s.espacioId]} · <a href={'#/pedidos/' + s.pedidoId}>{s.nombre}</a></span>
                   <span class="badge {s.pedidoEstado}">{s.modalidad ?? ''}</span>
@@ -62,8 +63,8 @@
                 {/if}
               </div>
             {/each}
-            {#each vis as v}<div><b style="color:var(--ink)">{hora(v.inicio)}</b> · Visita al {ESPACIO[v.espacioId]} · {v.nombre} <span class="mute">{v.telefono}</span></div>{/each}
-            {#each blo as b}<div class="mute">{hora(b.inicio)}–{hora(b.fin)} · {ESPACIO[b.espacioId]} · {b.tipo === 'pintura' ? 'Pintura del ciclorama' : b.nota || 'Bloqueado'}</div>{/each}
+            {#each vis as v}<div use:irA={'#/agenda'}><b style="color:var(--ink)">{hora(v.inicio)}</b> · Visita al {ESPACIO[v.espacioId]} · {v.nombre} <span class="mute">{v.telefono}</span></div>{/each}
+            {#each blo as b}<div class="mute" use:irA={'#/agenda'}>{hora(b.inicio)}–{hora(b.fin)} · {ESPACIO[b.espacioId]} · {b.tipo === 'pintura' ? 'Pintura del ciclorama' : b.nota || 'Bloqueado'}</div>{/each}
           </div>
         </section>
       {/each}
@@ -73,7 +74,7 @@
           <h2>Entregas próximas</h2>
           <div class="lista">
             {#each r.trabajos as t}
-              <div class="fila entre"><span><a href={'#/pedidos/' + t.pedidoId}>{t.producto}{t.titulo ? ` · ${t.titulo}` : ''}</a> <span class="mute">{t.nombre} · {t.encargado ?? 'sin encargado'}</span></span>
+              <div class="fila entre" use:irA={'#/postproduccion?pieza=' + t.id}><span><a href={'#/pedidos/' + t.pedidoId}>{t.producto}{t.titulo ? ` · ${t.titulo}` : ''}</a> <span class="mute">{t.nombre} · {t.encargado ?? 'sin encargado'}</span></span>
                 <span class:err={String(t.fechaEntrega).slice(0, 10) < r.hoy}>{fechaSola(String(t.fechaEntrega).slice(0, 10) + 'T12:00:00')} · {ESTADO_TRABAJO[t.estado]}</span></div>
             {/each}
           </div>
@@ -87,9 +88,9 @@
         {#if !r.tareas.length}<p class="mute">Todo al día.</p>{/if}
         <div class="lista">
           {#each r.tareas as t}
-            <div class="fila entre" style="align-items:flex-start">
+            <div class="fila entre" style="align-items:flex-start" use:irA={t.pedidoId ? '#/pedidos/' + t.pedidoId : null}>
               <div class="pila" style="gap:2px;flex:1">
-                <span><b style="color:var(--ink)">{t.etiqueta}</b>{#if t.numero} · <a href={'#/pedidos/' + t.pedidoId}>{t.numero}</a>{/if}</span>
+                <span><b style="color:var(--ink)">{t.etiqueta}</b>{#if t.numero}{' · '}<a href={'#/pedidos/' + t.pedidoId}>{t.numero}</a>{/if}</span>
                 <span class="mute">{t.detalle}</span>
                 {#if t.vence}<span class="mute" class:err={new Date(t.vence) < new Date()}>Para el {fechaHora(t.vence)}</span>{/if}
               </div>
@@ -102,15 +103,15 @@
         <section class="card">
           <h2>Pagos por recibir</h2>
           <div class="lista">
-            {#each r.oxxo as p}<div class="fila entre"><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><span>OXXO {dinero(p.total)} · vence {fechaHora(p.apartadoVence)}</span></div>{/each}
-            {#each r.apartados as p}<div class="fila entre"><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><span>Enlace {dinero(p.total)} · vence {fechaHora(p.apartadoVence)}</span></div>{/each}
+            {#each r.oxxo as p}<div class="fila entre" use:irA={'#/pedidos/' + p.id}><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><span>OXXO {dinero(p.total)} · vence {fechaHora(p.apartadoVence)}</span></div>{/each}
+            {#each r.apartados as p}<div class="fila entre" use:irA={'#/pedidos/' + p.id}><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><span>Enlace {dinero(p.total)} · vence {fechaHora(p.apartadoVence)}</span></div>{/each}
           </div>
         </section>
       {/if}
       {#if r.saldos.length}
         <section class="card">
           <h2>Saldos pendientes</h2>
-          <div class="lista">{#each r.saldos as p}<div class="fila entre"><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><b>{dinero(p.saldo)}</b></div>{/each}</div>
+          <div class="lista">{#each r.saldos as p}<div class="fila entre" use:irA={'#/pedidos/' + p.id}><a href={'#/pedidos/' + p.id}>{p.numero} · {p.nombre}</a><b>{dinero(p.saldo)}</b></div>{/each}</div>
         </section>
       {/if}
     </div>

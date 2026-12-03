@@ -180,7 +180,7 @@
         {:else if partes[0] === 'pedidos' && partes[1] === 'nuevo'}<NuevoPedido {params} />
         {:else if partes[0] === 'pedidos' && partes[1]}<Pedido id={partes[1]} />
         {:else if partes[0] === 'pedidos'}<Pedidos />
-        {:else if partes[0] === 'postproduccion'}<Trabajos />
+        {:else if partes[0] === 'postproduccion'}<Trabajos pieza={params.get('pieza')} />
         {:else if partes[0] === 'solicitudes'}<Solicitudes id={partes[1]} />
         {:else if partes[0] === 'clientes' && partes[1]}<Cliente id={partes[1]} />
         {:else if partes[0] === 'clientes'}<Clientes />

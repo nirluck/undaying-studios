@@ -4,6 +4,8 @@
   import Modal from '../lib/Modal.svelte';
   import ListaPersonas from '../lib/ListaPersonas.svelte';
 
+  // ?pieza=<id> (desde Hoy, Mi agenda o la ficha del pedido) abre esa pieza al cargar
+  let { pieza = null }: { pieza?: string | null } = $props();
   let trabajos = $state<any[]>([]);
   let archivados = $state<any[]>([]);
   let verArchivados = $state(false);
@@ -29,7 +31,10 @@
     trabajos = a ?? [];
     archivados = b ?? [];
   };
-  cargar();
+  cargar().then(() => {
+    const t = pieza && [...trabajos, ...archivados].find((x) => x.id === pieza);
+    if (t) abrir(t);
+  });
   // La columna Cancelado solo aparece si hay piezas canceladas sin archivar
   const columnas = $derived(trabajos.some((t) => t.estado === 'cancelado') ? [...COLUMNAS, 'cancelado'] : COLUMNAS);
 

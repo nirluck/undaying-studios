@@ -5,6 +5,7 @@
   import Modal from '../lib/Modal.svelte';
   import SelectorHorario from '../lib/SelectorHorario.svelte';
   import ListaPersonas from '../lib/ListaPersonas.svelte';
+  import { irA } from '../lib/irA';
 
   let { id }: { id: string } = $props();
   let p = $state<any>(null);
@@ -189,7 +190,7 @@
           <h2>Postproducción</h2>
           <div class="lista">
             {#each p.trabajos as t}
-              <div class="fila entre"><span>{t.productoNombre} {t.titulo ? `· ${t.titulo}` : `· pieza ${t.unidad}`}{#if t.materialUrl} · <a href={t.materialUrl} target="_blank" rel="noopener">material</a>{/if}{#if t.entregaUrl} · <a href={t.entregaUrl} target="_blank" rel="noopener">entrega</a>{/if}</span>
+              <div class="fila entre" use:irA={'#/postproduccion?pieza=' + t.id}><span>{t.productoNombre} {t.titulo ? `· ${t.titulo}` : `· pieza ${t.unidad}`}{#if t.materialUrl} · <a href={t.materialUrl} target="_blank" rel="noopener">material</a>{/if}{#if t.entregaUrl} · <a href={t.entregaUrl} target="_blank" rel="noopener">entrega</a>{/if}</span>
                 <span class="badge {t.estado}">{ESTADO_TRABAJO[t.estado]}</span></div>
             {/each}
           </div>
