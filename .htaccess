@@ -17,7 +17,7 @@ ErrorDocument 404 /404.html
 
   # --- URLs del WordPress anterior → páginas nuevas ---
   RewriteRule ^reservacion-(3|6|12)-horas/?$ /foro/#tarifas [R=301,L,NE]
-  RewriteRule ^reservacion-12-horas-recolor/?$ /foro/#ciclorama [R=301,L,NE]
+  RewriteRule ^reservacion-12-horas-recolor/?$ /foro/#tarifas [R=301,L,NE]
   RewriteRule ^agendar-recorrido/?$ /foro/#scouting [R=301,L,NE]
   RewriteRule ^privacy-policy/?$ /aviso-de-privacidad/ [R=301,L]
   RewriteRule ^404-2/?$ / [R=301,L]

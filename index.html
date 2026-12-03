@@ -42,9 +42,10 @@
     </h1>
 
     <!-- Cada panel lleva a su landing. En local, main.js manda cada lado a
-         su servidor de desarrollo. El aria-label da a cada enlace un nombre
-         descriptivo en vez del texto de la animación. -->
-    <a class="panel panel--a" id="panelA" href="foro/" data-dev-href="http://localhost:5176/" aria-label="Renta de foro audiovisual en CDMX" aria-describedby="descForo">
+         su servidor de desarrollo. El nombre de cada enlace es su texto
+         visible (la animación lleva aria-hidden), para que quien navega por
+         voz pueda decir lo que ve ("Entrar al foro"). -->
+    <a class="panel panel--a" id="panelA" href="foro/" data-dev-href="http://localhost:5176/">
       <div class="panel__media">
         <video autoplay muted loop playsinline preload="metadata" poster="foro/video/foro-poster.webp" data-dev-poster="http://localhost:5176/video/foro-poster.webp" aria-hidden="true">
           <source src="foro/video/foro-mobile.mp4" data-dev-src="http://localhost:5176/video/foro-mobile.mp4" type="video/mp4" media="(max-width: 720px)" />
@@ -71,7 +72,7 @@
       </div>
     </a>
 
-    <a class="panel panel--b" id="panelB" href="estudio/" data-dev-href="http://localhost:5173/" aria-label="Renta de estudio de grabación en CDMX" aria-describedby="descEstudio">
+    <a class="panel panel--b" id="panelB" href="estudio/" data-dev-href="http://localhost:5173/">
       <div class="panel__media">
         <video autoplay muted loop playsinline preload="metadata" poster="estudio/video/hero-poster.webp" data-dev-poster="http://localhost:5173/video/hero-poster.webp" aria-hidden="true">
           <source src="estudio/video/hero-mobile.mp4" data-dev-src="http://localhost:5173/video/hero-mobile.mp4" type="video/mp4" media="(max-width: 720px)" />
